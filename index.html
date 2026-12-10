@@ -1,0 +1,1008 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ranjit Barik | Aspiring AI & Web Developer</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Outfit', 'sans-serif'],
+                        heading: ['Space Grotesk', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#f0f5ff',
+                            100: '#e5edff',
+                            400: '#60a5fa',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            primary: '#6366f1', // Indigo
+                            accent: '#06b6d4',  // Cyan
+                            neon: '#10b981',    // Emerald
+                        },
+                        dark: {
+                            bg: '#090d16',
+                            card: 'rgba(15, 23, 42, 0.65)',
+                            border: 'rgba(255, 255, 255, 0.08)'
+                        }
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'float': 'float 6s ease-in-out infinite',
+                        'glow': 'glow 3s ease-in-out infinite alternate',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-12px)' },
+                        },
+                        glow: {
+                            '0%': { opacity: 0.4, filter: 'blur(20px)' },
+                            '100%': { opacity: 0.8, filter: 'blur(35px)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <!-- Custom Styles -->
+    <style>
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #090d16;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1e293b;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #3b82f6;
+        }
+
+        .glass-card {
+            background: rgba(15, 23, 42, 0.7);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .glass-card-hover {
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .glass-card-hover:hover {
+            transform: translateY(-6px);
+            border-color: rgba(99, 102, 241, 0.4);
+            box-shadow: 0 20px 30px -10px rgba(99, 102, 241, 0.15);
+        }
+
+        .gradient-text {
+            background: linear-gradient(135deg, #a5b4fc 0%, #6366f1 40%, #06b6d4 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .gradient-text-alt {
+            background: linear-gradient(135deg, #38bdf8 0%, #818cf8 50%, #c084fc 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .gradient-border {
+            position: relative;
+            border-radius: 1rem;
+        }
+        .gradient-border::before {
+            content: '';
+            position: absolute;
+            inset: -1px;
+            border-radius: 1.05rem;
+            padding: 1px;
+            background: linear-gradient(135deg, rgba(99,102,241,0.5), rgba(6,182,212,0.1), rgba(16,185,129,0.4));
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            pointer-events: none;
+        }
+
+        /* Custom Cursor Dot */
+        #cursor-dot, #cursor-blur {
+            pointer-events: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            transform: translate(-50%, -50%);
+            border-radius: 50%;
+            z-index: 9999;
+            transition: transform 0.1s ease-out, opacity 0.2s;
+        }
+        #cursor-dot {
+            width: 8px;
+            height: 8px;
+            background-color: #38bdf8;
+        }
+        #cursor-blur {
+            width: 350px;
+            height: 350px;
+            background: radial-gradient(circle, rgba(99, 102, 241, 0.15) 0%, rgba(6, 182, 212, 0.05) 50%, transparent 70%);
+            transition: transform 0.25s cubic-bezier(0.1, 1, 0.1, 1);
+        }
+
+        /* Canvas background */
+        #bg-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body class="bg-[#090d16] text-slate-100 font-sans antialiased selection:bg-indigo-500 selection:text-white overflow-x-hidden">
+
+    <!-- Interactive Cursor Elements -->
+    <div id="cursor-dot"></div>
+    <div id="cursor-blur"></div>
+
+    <!-- Animated Canvas Background -->
+    <canvas id="bg-canvas"></canvas>
+
+    <!-- Glowing Backdrop Orbs -->
+    <div class="fixed top-20 left-1/4 w-96 h-96 bg-indigo-600/20 rounded-full blur-[120px] pointer-events-none animate-pulse-slow"></div>
+    <div class="fixed bottom-20 right-1/4 w-96 h-96 bg-cyan-600/15 rounded-full blur-[140px] pointer-events-none animate-pulse-slow" style="animation-delay: 2s;"></div>
+
+    <!-- Navigation Bar -->
+    <nav class="fixed top-0 left-0 right-0 z-50 backdrop-blur-xl bg-[#090d16]/80 border-b border-slate-800/60 transition-all duration-300" id="navbar">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+            <a href="#hero" class="flex items-center gap-3 group">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-500 to-cyan-400 p-0.5 shadow-lg shadow-indigo-500/20 group-hover:scale-105 transition-transform">
+                    <div class="w-full h-full bg-slate-950 rounded-[10px] flex items-center justify-center">
+                        <span class="font-heading font-bold text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-cyan-400 text-xl">RB</span>
+                    </div>
+                </div>
+                <span class="font-heading font-bold text-xl tracking-tight group-hover:text-indigo-400 transition-colors">
+                    Ranjit<span class="text-indigo-500">.dev</span>
+                </span>
+            </a>
+
+            <!-- Desktop Nav Items -->
+            <div class="hidden md:flex items-center gap-1 bg-slate-900/60 p-1.5 rounded-full border border-slate-800/80">
+                <a href="#about" class="px-4 py-2 text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800/80 rounded-full transition-all">About</a>
+                <a href="#skills" class="px-4 py-2 text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800/80 rounded-full transition-all">Skills</a>
+                <a href="#projects" class="px-4 py-2 text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800/80 rounded-full transition-all">Projects</a>
+                <a href="#certifications" class="px-4 py-2 text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800/80 rounded-full transition-all">Certifications</a>
+                <a href="#contact" class="px-4 py-2 text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800/80 rounded-full transition-all">Contact</a>
+            </div>
+
+            <div class="hidden md:flex items-center gap-3">
+                <a href="mailto:barikranjit.dev@gmail.com" class="px-5 py-2.5 rounded-full bg-gradient-to-r from-indigo-600 to-cyan-500 text-white font-medium text-sm hover:opacity-95 transition-opacity shadow-lg shadow-indigo-500/25 flex items-center gap-2">
+                    <i class="fa-solid fa-paper-plane text-xs"></i>
+                    Hire Me
+                </a>
+            </div>
+
+            <!-- Mobile Menu Button -->
+            <button id="mobile-menu-btn" class="md:hidden p-2 text-slate-400 hover:text-white focus:outline-none">
+                <i class="fa-solid fa-bars text-xl" id="menu-icon"></i>
+            </button>
+        </div>
+
+        <!-- Mobile Menu Dropdown -->
+        <div id="mobile-menu" class="hidden md:hidden bg-slate-900/95 border-b border-slate-800 px-4 pt-2 pb-6 space-y-3">
+            <a href="#about" class="block px-3 py-2 rounded-md text-slate-300 hover:text-white hover:bg-slate-800 text-base font-medium">About</a>
+            <a href="#skills" class="block px-3 py-2 rounded-md text-slate-300 hover:text-white hover:bg-slate-800 text-base font-medium">Skills</a>
+            <a href="#projects" class="block px-3 py-2 rounded-md text-slate-300 hover:text-white hover:bg-slate-800 text-base font-medium">Projects</a>
+            <a href="#certifications" class="block px-3 py-2 rounded-md text-slate-300 hover:text-white hover:bg-slate-800 text-base font-medium">Certifications</a>
+            <a href="#contact" class="block px-3 py-2 rounded-md text-slate-300 hover:text-white hover:bg-slate-800 text-base font-medium">Contact</a>
+            <a href="mailto:barikranjit.dev@gmail.com" class="block text-center w-full py-3 rounded-xl bg-indigo-600 text-white font-medium">Hire Me</a>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="hero" class="min-h-screen pt-32 pb-20 flex items-center relative overflow-hidden">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+
+                <!-- Hero Left Content -->
+                <div class="lg:col-span-7 space-y-8 text-center lg:text-left">
+                    <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-slate-800/80 border border-slate-700/60 backdrop-blur-md">
+                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping"></span>
+                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 absolute"></span>
+                        <span class="text-xs font-semibold tracking-wide uppercase text-slate-300 pl-2">Available for Internship & Entry-Level Roles</span>
+                    </div>
+
+                    <div class="space-y-4">
+                        <h1 class="text-4xl sm:text-6xl lg:text-7xl font-heading font-extrabold tracking-tight leading-tight">
+                            Hi, I'm <br class="hidden sm:inline" />
+                            <span class="gradient-text">Ranjit Barik</span>
+                        </h1>
+                        <p class="text-xl sm:text-2xl font-medium text-indigo-300/90 h-10 flex items-center justify-center lg:justify-start">
+                            <span id="typed-text"></span><span class="animate-pulse text-indigo-400">|</span>
+                        </p>
+                    </div>
+
+                    <p class="text-slate-400 text-base sm:text-lg max-w-2xl mx-auto lg:mx-0 leading-relaxed">
+                        Currently pursuing BCA 3rd Year at Nigamananda Institute of Management Studies, Bhubaneswar. Passionate about building smart web applications, database management, and exploring cutting-edge AI technologies.
+                    </p>
+
+                    <!-- CTA Buttons -->
+                    <div class="flex flex-wrap items-center justify-center lg:justify-start gap-4 pt-2">
+                        <a href="#contact" class="px-8 py-4 rounded-xl bg-gradient-to-r from-indigo-600 via-indigo-500 to-cyan-500 text-white font-semibold shadow-xl shadow-indigo-600/30 hover:shadow-indigo-500/50 hover:scale-105 transition-all flex items-center gap-3 group">
+                            <span>Get In Touch</span>
+                            <i class="fa-solid fa-arrow-right group-hover:translate-x-1 transition-transform"></i>
+                        </a>
+                        <a href="assets/Ranjit_Barik_Resume.pdf" download class="px-8 py-4 rounded-xl glass-card text-slate-200 font-semibold hover:bg-slate-800/80 hover:border-slate-600 hover:scale-105 transition-all flex items-center gap-3">
+                            <i class="fa-solid fa-download text-indigo-400"></i>
+                            <span>Download CV</span>
+                        </a>
+                    </div>
+
+                    <!-- Social Media Links -->
+                    <div class="pt-6 flex items-center justify-center lg:justify-start gap-5">
+                        <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Connect with me:</span>
+                        <a href="https://linkedin.com/in/barik-ranjit-dev" target="_blank" class="w-10 h-10 rounded-lg glass-card flex items-center justify-center text-slate-400 hover:text-indigo-400 hover:border-indigo-500/50 hover:-translate-y-1 transition-all" title="LinkedIn">
+                            <i class="fa-brands fa-linkedin-in text-lg"></i>
+                        </a>
+                        <a href="https://github.com/barikranjitdev-ux" target="_blank" class="w-10 h-10 rounded-lg glass-card flex items-center justify-center text-slate-400 hover:text-indigo-400 hover:border-indigo-500/50 hover:-translate-y-1 transition-all" title="GitHub">
+                            <i class="fa-brands fa-github text-lg"></i>
+                        </a>
+                        <a href="mailto:barikranjit.dev@gmail.com" class="w-10 h-10 rounded-lg glass-card flex items-center justify-center text-slate-400 hover:text-indigo-400 hover:border-indigo-500/50 hover:-translate-y-1 transition-all" title="Email">
+                            <i class="fa-solid fa-envelope text-lg"></i>
+                        </a>
+                        <a href="tel:+919040209787" class="w-10 h-10 rounded-lg glass-card flex items-center justify-center text-slate-400 hover:text-indigo-400 hover:border-indigo-500/50 hover:-translate-y-1 transition-all" title="Phone">
+                            <i class="fa-solid fa-phone text-lg"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Hero Right Photo Profile Card -->
+                <div class="lg:col-span-5 flex justify-center">
+                    <div class="relative w-full max-w-md animate-float" data-tilt data-tilt-max="10" data-tilt-speed="400" data-tilt-glare data-tilt-max-glare="0.2">
+
+                        <!-- Glow behind image -->
+                        <div class="absolute -inset-1.5 bg-gradient-to-r from-indigo-500 via-cyan-500 to-emerald-400 rounded-3xl blur-xl opacity-50 group-hover:opacity-100 transition duration-1000 group-hover:duration-200"></div>
+
+                        <!-- Card Wrapper -->
+                        <div class="relative rounded-3xl bg-slate-900/90 border border-slate-800 p-4 shadow-2xl backdrop-blur-xl">
+                            <div class="relative rounded-2xl overflow-hidden aspect-[4/5] bg-slate-950">
+                                <img src="assets/profile.webp" alt="Ranjit Barik" class="w-full h-full object-cover object-top hover:scale-105 transition-transform duration-700">
+                                <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-transparent to-transparent opacity-80"></div>
+
+                                <div class="absolute bottom-4 left-4 right-4 p-4 rounded-xl glass-card backdrop-blur-md border border-slate-700/50">
+                                    <div class="flex items-center justify-between">
+                                        <div>
+                                            <h3 class="font-heading font-bold text-white text-lg">Ranjit Barik</h3>
+                                            <p class="text-xs text-indigo-300">BCA 3rd Year • NIMS</p>
+                                        </div>
+                                        <div class="w-10 h-10 rounded-full bg-indigo-500/20 border border-indigo-500/40 flex items-center justify-center text-indigo-400">
+                                            <i class="fa-solid fa-code text-base"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Floating Badges -->
+                            <div class="absolute -top-4 -right-4 px-4 py-2 rounded-xl bg-slate-900/90 border border-indigo-500/40 text-xs font-semibold text-indigo-300 shadow-xl backdrop-blur-md flex items-center gap-2">
+                                <i class="fa-solid fa-shield-halved text-cyan-400"></i>
+                                <span>Ethical Hacking Certified</span>
+                            </div>
+
+                            <div class="absolute -bottom-4 -left-4 px-4 py-2 rounded-xl bg-slate-900/90 border border-emerald-500/40 text-xs font-semibold text-emerald-300 shadow-xl backdrop-blur-md flex items-center gap-2">
+                                <i class="fa-solid fa-graduation-cap text-emerald-400"></i>
+                                <span>7.50 CGPA</span>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- Quick Stats Strip -->
+    <section class="py-10 border-y border-slate-800/80 bg-slate-950/40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
+                <div class="p-4 rounded-2xl glass-card">
+                    <div class="text-3xl font-heading font-extrabold gradient-text">3rd Year</div>
+                    <div class="text-xs font-medium text-slate-400 uppercase tracking-wider mt-1">BCA Student</div>
+                </div>
+                <div class="p-4 rounded-2xl glass-card">
+                    <div class="text-3xl font-heading font-extrabold text-cyan-400">7+</div>
+                    <div class="text-xs font-medium text-slate-400 uppercase tracking-wider mt-1">Tech Languages</div>
+                </div>
+                <div class="p-4 rounded-2xl glass-card">
+                    <div class="text-3xl font-heading font-extrabold text-indigo-400">7.50</div>
+                    <div class="text-xs font-medium text-slate-400 uppercase tracking-wider mt-1">Academic CGPA</div>
+                </div>
+                <div class="p-4 rounded-2xl glass-card">
+                    <div class="text-3xl font-heading font-extrabold text-emerald-400">100%</div>
+                    <div class="text-xs font-medium text-slate-400 uppercase tracking-wider mt-1">Dedication</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- About & Education Section -->
+    <section id="about" class="py-24 relative">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto mb-16 space-y-3">
+                <span class="text-xs font-bold tracking-widest text-indigo-400 uppercase">Background & Education</span>
+                <h2 class="text-3xl sm:text-5xl font-heading font-bold">About <span class="gradient-text">Me</span></h2>
+                <p class="text-slate-400 text-base sm:text-lg">Driven by curiosity and a desire to build intelligent software solutions.</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+
+                <!-- Personal Summary -->
+                <div class="lg:col-span-5 space-y-6">
+                    <div class="p-8 rounded-3xl glass-card glass-card-hover space-y-6 border border-slate-800">
+                        <div class="flex items-center gap-4">
+                            <div class="w-12 h-12 rounded-2xl bg-indigo-500/10 border border-indigo-500/30 flex items-center justify-center text-indigo-400 text-xl">
+                                <i class="fa-solid fa-user-astronaut"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-heading font-bold text-xl text-white">Career Objective</h3>
+                                <p class="text-xs text-indigo-300">Future AI & Full-Stack Engineer</p>
+                            </div>
+                        </div>
+
+                        <p class="text-slate-300 leading-relaxed text-sm sm:text-base">
+                            Aspiring AI and Web Developer with a strong foundational grip on C, C++, Python, PHP, HTML, CSS, and relational SQL databases. Currently diving deep into Java to broaden my backend programming repertoire.
+                        </p>
+
+                        <div class="pt-4 border-t border-slate-800/80 space-y-3">
+                            <div class="flex items-center gap-3 text-sm text-slate-300">
+                                <i class="fa-solid fa-location-dot text-indigo-400 w-5"></i>
+                                <span>Bhubaneswar, Odisha, India</span>
+                            </div>
+                            <div class="flex items-center gap-3 text-sm text-slate-300">
+                                <i class="fa-solid fa-language text-indigo-400 w-5"></i>
+                                <span>English, Hindi, Odia</span>
+                            </div>
+                            <div class="flex items-center gap-3 text-sm text-slate-300">
+                                <i class="fa-solid fa-envelope text-indigo-400 w-5"></i>
+                                <span>barikranjit.dev@gmail.com</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Hobbies Card -->
+                    <div class="p-6 rounded-3xl glass-card space-y-4 border border-slate-800">
+                        <h4 class="font-heading font-bold text-lg text-white flex items-center gap-2">
+                            <i class="fa-solid fa-gamepad text-cyan-400"></i>
+                            <span>Hobbies & Interests</span>
+                        </h4>
+                        <div class="flex flex-wrap gap-2">
+                            <span class="px-3 py-1.5 rounded-xl bg-slate-800/80 text-slate-300 text-xs font-medium border border-slate-700/50 flex items-center gap-1.5">
+                                <i class="fa-solid fa-chess text-amber-400"></i> Chess
+                            </span>
+                            <span class="px-3 py-1.5 rounded-xl bg-slate-800/80 text-slate-300 text-xs font-medium border border-slate-700/50 flex items-center gap-1.5">
+                                <i class="fa-solid fa-calculator text-cyan-400"></i> Matiks (Math Games)
+                            </span>
+                            <span class="px-3 py-1.5 rounded-xl bg-slate-800/80 text-slate-300 text-xs font-medium border border-slate-700/50 flex items-center gap-1.5">
+                                <i class="fa-solid fa-brain text-purple-400"></i> Memory Games
+                            </span>
+                            <span class="px-3 py-1.5 rounded-xl bg-slate-800/80 text-slate-300 text-xs font-medium border border-slate-700/50 flex items-center gap-1.5">
+                                <i class="fa-solid fa-puzzle-piece text-emerald-400"></i> Puzzles & Logic
+                            </span>
+                            <span class="px-3 py-1.5 rounded-xl bg-slate-800/80 text-slate-300 text-xs font-medium border border-slate-700/50 flex items-center gap-1.5">
+                                <i class="fa-solid fa-palette text-pink-400"></i> Drawing
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Timeline Education Right -->
+                <div class="lg:col-span-7 space-y-6">
+                    <h3 class="font-heading font-bold text-2xl text-white flex items-center gap-3">
+                        <i class="fa-solid fa-graduation-cap text-indigo-400"></i>
+                        <span>Educational Journey</span>
+                    </h3>
+
+                    <div class="relative pl-6 space-y-8 before:absolute before:left-2 before:top-2 before:bottom-2 before:w-0.5 before:bg-gradient-to-b before:from-indigo-500 before:via-cyan-500 before:to-slate-800">
+
+                        <!-- Education Item 1 -->
+                        <div class="relative group">
+                            <div class="absolute -left-[31px] top-1 w-5 h-5 rounded-full bg-slate-950 border-2 border-indigo-500 group-hover:scale-125 transition-transform"></div>
+                            <div class="p-6 rounded-2xl glass-card glass-card-hover border border-slate-800 space-y-2">
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                    <h4 class="font-heading font-bold text-xl text-white">Bachelor of Computer Applications (BCA)</h4>
+                                    <span class="px-3 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/30 text-indigo-300 text-xs font-semibold">3rd Year (Pursuing)</span>
+                                </div>
+                                <p class="text-indigo-400 font-medium text-sm">Nigamananda Institute of Management Studies, Bhubaneswar</p>
+                                <div class="flex items-center gap-2 pt-2 text-sm text-slate-300">
+                                    <span class="font-semibold text-emerald-400">CGPA: 7.50 / 10</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Education Item 2 -->
+                        <div class="relative group">
+                            <div class="absolute -left-[31px] top-1 w-5 h-5 rounded-full bg-slate-950 border-2 border-cyan-500 group-hover:scale-125 transition-transform"></div>
+                            <div class="p-6 rounded-2xl glass-card glass-card-hover border border-slate-800 space-y-2">
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                    <h4 class="font-heading font-bold text-lg text-white">Class XII (Higher Secondary)</h4>
+                                    <span class="px-3 py-1 rounded-full bg-slate-800 text-slate-400 text-xs font-medium">2022 - 2024</span>
+                                </div>
+                                <p class="text-cyan-400 font-medium text-sm">Lalit Siba Sankar H S School, Motto, Chandbali</p>
+                                <p class="text-xs text-slate-400">Completed higher secondary education with focus on science & fundamentals.</p>
+                            </div>
+                        </div>
+
+                        <!-- Education Item 3 -->
+                        <div class="relative group">
+                            <div class="absolute -left-[31px] top-1 w-5 h-5 rounded-full bg-slate-950 border-2 border-slate-600 group-hover:scale-125 transition-transform"></div>
+                            <div class="p-6 rounded-2xl glass-card glass-card-hover border border-slate-800 space-y-2">
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                    <h4 class="font-heading font-bold text-lg text-white">Class X (Matriculation)</h4>
+                                    <span class="px-3 py-1 rounded-full bg-slate-800 text-slate-400 text-xs font-medium">2020 - 2022</span>
+                                </div>
+                                <p class="text-slate-400 font-medium text-sm">Grama Panchayat High School, Nalgunda, Chandbali</p>
+                                <div class="flex items-center gap-2 pt-1 text-sm text-slate-300">
+                                    <span class="font-semibold text-cyan-400">Score: 73%</span>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- Technical Skills Section -->
+    <section id="skills" class="py-24 bg-slate-950/60 relative">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto mb-16 space-y-3">
+                <span class="text-xs font-bold tracking-widest text-cyan-400 uppercase">My Technical Stack</span>
+                <h2 class="text-3xl sm:text-5xl font-heading font-bold">Skills & <span class="gradient-text">Proficiencies</span></h2>
+                <p class="text-slate-400 text-base sm:text-lg">Strong foundational knowledge combined with continuous learning.</p>
+            </div>
+
+            <!-- Skills Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+
+                <!-- Category 1: Languages -->
+                <div class="p-6 rounded-3xl glass-card glass-card-hover border border-slate-800 space-y-6">
+                    <div class="w-12 h-12 rounded-2xl bg-indigo-500/10 border border-indigo-500/30 flex items-center justify-center text-indigo-400 text-xl">
+                        <i class="fa-solid fa-code"></i>
+                    </div>
+                    <h3 class="font-heading font-bold text-xl text-white">Programming</h3>
+                    <div class="space-y-4">
+                        <div>
+                            <div class="flex justify-between text-sm font-medium mb-1">
+                                <span class="text-slate-200">Python</span>
+                                <span class="text-indigo-400">85%</span>
+                            </div>
+                            <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+                                <div class="h-full bg-gradient-to-r from-indigo-500 to-cyan-400 rounded-full w-[85%]"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-sm font-medium mb-1">
+                                <span class="text-slate-200">C / C++</span>
+                                <span class="text-indigo-400">80%</span>
+                            </div>
+                            <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+                                <div class="h-full bg-gradient-to-r from-indigo-500 to-cyan-400 rounded-full w-[80%]"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-sm font-medium mb-1">
+                                <span class="text-slate-200">PHP</span>
+                                <span class="text-indigo-400">75%</span>
+                            </div>
+                            <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+                                <div class="h-full bg-gradient-to-r from-indigo-500 to-cyan-400 rounded-full w-[75%]"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Category 2: Web & Database -->
+                <div class="p-6 rounded-3xl glass-card glass-card-hover border border-slate-800 space-y-6">
+                    <div class="w-12 h-12 rounded-2xl bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-cyan-400 text-xl">
+                        <i class="fa-solid fa-layer-group"></i>
+                    </div>
+                    <h3 class="font-heading font-bold text-xl text-white">Web & Database</h3>
+                    <div class="space-y-4">
+                        <div>
+                            <div class="flex justify-between text-sm font-medium mb-1">
+                                <span class="text-slate-200">HTML & CSS</span>
+                                <span class="text-cyan-400">90%</span>
+                            </div>
+                            <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+                                <div class="h-full bg-gradient-to-r from-cyan-500 to-emerald-400 rounded-full w-[90%]"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-sm font-medium mb-1">
+                                <span class="text-slate-200">SQL / MySQL</span>
+                                <span class="text-cyan-400">80%</span>
+                            </div>
+                            <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+                                <div class="h-full bg-gradient-to-r from-cyan-500 to-emerald-400 rounded-full w-[80%]"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-sm font-medium mb-1">
+                                <span class="text-slate-200">Database Management</span>
+                                <span class="text-cyan-400">85%</span>
+                            </div>
+                            <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+                                <div class="h-full bg-gradient-to-r from-cyan-500 to-emerald-400 rounded-full w-[85%]"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Category 3: Active Learning -->
+                <div class="p-6 rounded-3xl glass-card glass-card-hover border border-slate-800 space-y-6">
+                    <div class="w-12 h-12 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400 text-xl">
+                        <i class="fa-solid fa-seedling"></i>
+                    </div>
+                    <h3 class="font-heading font-bold text-xl text-white">Currently Learning</h3>
+                    <div class="space-y-4">
+                        <div>
+                            <div class="flex justify-between text-sm font-medium mb-1">
+                                <span class="text-slate-200">Java Programming</span>
+                                <span class="text-amber-400">In Progress</span>
+                            </div>
+                            <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+                                <div class="h-full bg-gradient-to-r from-amber-500 to-indigo-500 rounded-full w-[60%] animate-pulse"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-sm font-medium mb-1">
+                                <span class="text-slate-200">Artificial Intelligence</span>
+                                <span class="text-amber-400">Fundamentals</span>
+                            </div>
+                            <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+                                <div class="h-full bg-gradient-to-r from-amber-500 to-cyan-500 rounded-full w-[65%]"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-sm font-medium mb-1">
+                                <span class="text-slate-200">Cybersecurity Essentials</span>
+                                <span class="text-amber-400">Certified</span>
+                            </div>
+                            <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+                                <div class="h-full bg-gradient-to-r from-emerald-500 to-cyan-400 rounded-full w-[85%]"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Category 4: Soft Skills -->
+                <div class="p-6 rounded-3xl glass-card glass-card-hover border border-slate-800 space-y-6">
+                    <div class="w-12 h-12 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400 text-xl">
+                        <i class="fa-solid fa-users"></i>
+                    </div>
+                    <h3 class="font-heading font-bold text-xl text-white">Soft Skills</h3>
+                    <div class="flex flex-wrap gap-2 pt-2">
+                        <span class="px-3 py-2 rounded-xl bg-slate-800/80 text-emerald-300 text-xs font-semibold border border-emerald-500/30">
+                            <i class="fa-solid fa-comments mr-1"></i> Communication
+                        </span>
+                        <span class="px-3 py-2 rounded-xl bg-slate-800/80 text-emerald-300 text-xs font-semibold border border-emerald-500/30">
+                            <i class="fa-solid fa-people-group mr-1"></i> Teamwork
+                        </span>
+                        <span class="px-3 py-2 rounded-xl bg-slate-800/80 text-emerald-300 text-xs font-semibold border border-emerald-500/30">
+                            <i class="fa-solid fa-lightbulb mr-1"></i> Problem Solving
+                        </span>
+                        <span class="px-3 py-2 rounded-xl bg-slate-800/80 text-emerald-300 text-xs font-semibold border border-emerald-500/30">
+                            <i class="fa-solid fa-clock mr-1"></i> Time Management
+                        </span>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- Projects Section -->
+    <section id="projects" class="py-24 relative">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto mb-16 space-y-3">
+                <span class="text-xs font-bold tracking-widest text-indigo-400 uppercase">Portfolio Showcase</span>
+                <h2 class="text-3xl sm:text-5xl font-heading font-bold">Featured <span class="gradient-text">Projects</span></h2>
+                <p class="text-slate-400 text-base sm:text-lg">Real-world practical implementations solving genuine problems.</p>
+            </div>
+
+            <!-- Project Card Showcase -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+
+                <!-- Main Featured Project -->
+                <div class="lg:col-span-12">
+                    <div class="p-8 sm:p-10 rounded-3xl glass-card gradient-border glass-card-hover grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                        <div class="lg:col-span-7 space-y-6">
+                            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/30 text-indigo-300 text-xs font-semibold">
+                                <i class="fa-solid fa-star text-amber-400"></i> Featured Project
+                            </div>
+
+                            <h3 class="text-3xl font-heading font-bold text-white">Student Management System</h3>
+
+                            <p class="text-slate-300 text-base leading-relaxed">
+                                A comprehensive database-driven application engineered to streamline the administration of student records. Features dynamic record insertion, real-time viewing, updating of existing student information, and safe deletion capabilities via relational database operations.
+                            </p>
+
+                            <!-- Key Features Bullets -->
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+                                <div class="flex items-center gap-2 text-sm text-slate-300">
+                                    <i class="fa-solid fa-circle-check text-emerald-400"></i>
+                                    <span>Full CRUD Database Operations</span>
+                                </div>
+                                <div class="flex items-center gap-2 text-sm text-slate-300">
+                                    <i class="fa-solid fa-circle-check text-emerald-400"></i>
+                                    <span>Structured Data Validation</span>
+                                </div>
+                                <div class="flex items-center gap-2 text-sm text-slate-300">
+                                    <i class="fa-solid fa-circle-check text-emerald-400"></i>
+                                    <span>User-Friendly Interface</span>
+                                </div>
+                                <div class="flex items-center gap-2 text-sm text-slate-300">
+                                    <i class="fa-solid fa-circle-check text-emerald-400"></i>
+                                    <span>Query Optimization</span>
+                                </div>
+                            </div>
+
+                            <!-- Tech Tags -->
+                            <div class="flex flex-wrap gap-2 pt-4 border-t border-slate-800">
+                                <span class="px-3 py-1.5 rounded-lg bg-slate-800/90 text-indigo-300 text-xs font-mono border border-slate-700">Python / PHP</span>
+                                <span class="px-3 py-1.5 rounded-lg bg-slate-800/90 text-cyan-300 text-xs font-mono border border-slate-700">SQL Database</span>
+                                <span class="px-3 py-1.5 rounded-lg bg-slate-800/90 text-emerald-300 text-xs font-mono border border-slate-700">HTML / CSS</span>
+                            </div>
+                        </div>
+
+                        <!-- Project Graphic / Mockup Illustration -->
+                        <div class="lg:col-span-5 flex justify-center">
+                            <div class="w-full aspect-[4/3] rounded-2xl bg-gradient-to-br from-slate-900 to-slate-950 border border-slate-800 p-6 flex flex-col justify-between shadow-2xl relative overflow-hidden group">
+                                <div class="absolute -right-10 -top-10 w-40 h-40 bg-indigo-500/20 rounded-full blur-2xl group-hover:scale-150 transition-transform"></div>
+
+                                <div class="flex items-center justify-between border-b border-slate-800 pb-4">
+                                    <div class="flex gap-2">
+                                        <span class="w-3 h-3 rounded-full bg-rose-500"></span>
+                                        <span class="w-3 h-3 rounded-full bg-amber-500"></span>
+                                        <span class="w-3 h-3 rounded-full bg-emerald-500"></span>
+                                    </div>
+                                    <span class="text-xs font-mono text-slate-500">student_db.sql</span>
+                                </div>
+
+                                <div class="space-y-3 font-mono text-xs text-slate-300 py-4">
+                                    <div class="text-indigo-400">&gt; SELECT * FROM students WHERE id = 101;</div>
+                                    <div class="bg-slate-900/80 p-3 rounded-lg border border-slate-800 space-y-1">
+                                        <div class="flex justify-between text-slate-400">
+                                            <span>NAME: Ranjit Barik</span>
+                                            <span class="text-emerald-400">STATUS: Active</span>
+                                        </div>
+                                        <div class="text-slate-500">DEPT: BCA 3rd Year | CGPA: 7.50</div>
+                                    </div>
+                                    <div class="text-cyan-400">&gt; UPDATE record SET status='Verified';</div>
+                                    <div class="text-emerald-400">&gt; [OK] 1 row affected.</div>
+                                </div>
+
+                                <div class="flex items-center justify-between text-xs text-slate-400 border-t border-slate-800 pt-3">
+                                    <span>Database Connected</span>
+                                    <i class="fa-solid fa-database text-indigo-400"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- Certifications Section -->
+    <section id="certifications" class="py-24 bg-slate-950/60 relative">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto mb-16 space-y-3">
+                <span class="text-xs font-bold tracking-widest text-emerald-400 uppercase">Recognitions & Training</span>
+                <h2 class="text-3xl sm:text-5xl font-heading font-bold">Certifications & <span class="gradient-text">Workshops</span></h2>
+                <p class="text-slate-400 text-base sm:text-lg">Expanding security awareness and hands-on skillsets.</p>
+            </div>
+
+            <div class="max-w-4xl mx-auto">
+                <div class="p-8 rounded-3xl glass-card gradient-border glass-card-hover flex flex-col md:flex-row items-start md:items-center gap-6">
+                    <div class="w-16 h-16 rounded-2xl bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-cyan-400 text-2xl shrink-0">
+                        <i class="fa-solid fa-user-shield"></i>
+                    </div>
+
+                    <div class="space-y-2 grow">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <h3 class="font-heading font-bold text-xl text-white">Ethical Hacking & Cybersecurity Workshop</h3>
+                            <span class="px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/30 text-cyan-300 text-xs font-semibold">VaultofCodes • Sept 2026</span>
+                        </div>
+                        <p class="text-slate-300 text-sm sm:text-base">
+                            Hands-on intensive workshop covering key cybersecurity domains including reconnaissance, network scanning, Wi-Fi security assessment, and web vulnerability analysis through live practical demonstrations.
+                        </p>
+                        <div class="flex flex-wrap gap-2 pt-2">
+                            <span class="px-2.5 py-1 rounded-md bg-slate-800 text-slate-300 text-xs">Reconnaissance</span>
+                            <span class="px-2.5 py-1 rounded-md bg-slate-800 text-slate-300 text-xs">Network Scanning</span>
+                            <span class="px-2.5 py-1 rounded-md bg-slate-800 text-slate-300 text-xs">Web Security</span>
+                            <span class="px-2.5 py-1 rounded-md bg-slate-800 text-slate-300 text-xs">Wi-Fi Audit</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact" class="py-24 relative">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto mb-16 space-y-3">
+                <span class="text-xs font-bold tracking-widest text-indigo-400 uppercase">Let's Connect</span>
+                <h2 class="text-3xl sm:text-5xl font-heading font-bold">Contact <span class="gradient-text">Me</span></h2>
+                <p class="text-slate-400 text-base sm:text-lg">Have a project, opportunity, or just want to chat? Drop a message below!</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+
+                <!-- Contact Info Left -->
+                <div class="lg:col-span-5 space-y-6">
+                    <div class="p-8 rounded-3xl glass-card space-y-6 border border-slate-800">
+                        <h3 class="font-heading font-bold text-2xl text-white">Get in Touch</h3>
+                        <p class="text-slate-300 text-sm leading-relaxed">
+                            I am actively seeking internship opportunities and entry-level roles in software development, web development, and AI engineering.
+                        </p>
+
+                        <div class="space-y-4 pt-2">
+                            <a href="mailto:barikranjit.dev@gmail.com" class="flex items-center gap-4 p-4 rounded-2xl bg-slate-900/60 border border-slate-800 hover:border-indigo-500/50 hover:bg-slate-800/80 transition-all group">
+                                <div class="w-10 h-10 rounded-xl bg-indigo-500/10 flex items-center justify-center text-indigo-400 group-hover:scale-110 transition-transform">
+                                    <i class="fa-solid fa-envelope"></i>
+                                </div>
+                                <div>
+                                    <div class="text-xs text-slate-400">Email Address</div>
+                                    <div class="text-sm font-semibold text-white">barikranjit.dev@gmail.com</div>
+                                </div>
+                            </a>
+
+                            <a href="tel:+919040209787" class="flex items-center gap-4 p-4 rounded-2xl bg-slate-900/60 border border-slate-800 hover:border-cyan-500/50 hover:bg-slate-800/80 transition-all group">
+                                <div class="w-10 h-10 rounded-xl bg-cyan-500/10 flex items-center justify-center text-cyan-400 group-hover:scale-110 transition-transform">
+                                    <i class="fa-solid fa-phone"></i>
+                                </div>
+                                <div>
+                                    <div class="text-xs text-slate-400">Phone Number</div>
+                                    <div class="text-sm font-semibold text-white">+91 90402 09787</div>
+                                </div>
+                            </a>
+
+                            <div class="flex items-center gap-4 p-4 rounded-2xl bg-slate-900/60 border border-slate-800">
+                                <div class="w-10 h-10 rounded-xl bg-emerald-500/10 flex items-center justify-center text-emerald-400">
+                                    <i class="fa-solid fa-location-dot"></i>
+                                </div>
+                                <div>
+                                    <div class="text-xs text-slate-400">Location</div>
+                                    <div class="text-sm font-semibold text-white">Bhubaneswar, Odisha, India</div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- Interactive Contact Form -->
+                <div class="lg:col-span-7">
+                    <form id="contact-form" class="p-8 rounded-3xl glass-card border border-slate-800 space-y-6">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                            <div class="space-y-2">
+                                <label class="text-xs font-semibold uppercase tracking-wider text-slate-300">Your Name</label>
+                                <input type="text" required placeholder="John Doe" class="w-full px-4 py-3 rounded-xl bg-slate-950/80 border border-slate-800 text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition-all">
+                            </div>
+                            <div class="space-y-2">
+                                <label class="text-xs font-semibold uppercase tracking-wider text-slate-300">Your Email</label>
+                                <input type="email" required placeholder="john@example.com" class="w-full px-4 py-3 rounded-xl bg-slate-950/80 border border-slate-800 text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition-all">
+                            </div>
+                        </div>
+
+                        <div class="space-y-2">
+                            <label class="text-xs font-semibold uppercase tracking-wider text-slate-300">Subject</label>
+                            <input type="text" required placeholder="Job Opportunity / Inquiry" class="w-full px-4 py-3 rounded-xl bg-slate-950/80 border border-slate-800 text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition-all">
+                        </div>
+
+                        <div class="space-y-2">
+                            <label class="text-xs font-semibold uppercase tracking-wider text-slate-300">Message</label>
+                            <textarea rows="4" required placeholder="Write your message here..." class="w-full px-4 py-3 rounded-xl bg-slate-950/80 border border-slate-800 text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition-all resize-none"></textarea>
+                        </div>
+
+                        <button type="submit" class="w-full py-4 rounded-xl bg-gradient-to-r from-indigo-600 to-cyan-500 text-white font-semibold shadow-lg shadow-indigo-600/30 hover:shadow-indigo-500/50 hover:scale-[1.01] transition-all flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-paper-plane"></i>
+                            <span>Send Message</span>
+                        </button>
+                    </form>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="py-12 border-t border-slate-800/80 bg-slate-950/80 text-center">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+            <div class="flex items-center justify-center gap-2">
+                <span class="font-heading font-bold text-2xl tracking-tight">Ranjit<span class="text-indigo-500">.dev</span></span>
+            </div>
+            <p class="text-slate-400 text-sm max-w-md mx-auto">Crafting intelligent web experiences & building future-ready software applications.</p>
+            <div class="flex items-center justify-center gap-4 text-slate-400 text-sm">
+                <a href="https://linkedin.com/in/barik-ranjit-dev" target="_blank" class="hover:text-indigo-400">LinkedIn</a>
+                <span>•</span>
+                <a href="https://github.com/barikranjitdev-ux" target="_blank" class="hover:text-indigo-400">GitHub</a>
+                <span>•</span>
+                <a href="mailto:barikranjit.dev@gmail.com" class="hover:text-indigo-400">Email</a>
+            </div>
+            <div class="text-xs text-slate-600">
+                &copy; 2026 Ranjit Barik. Built with passion & precision.
+            </div>
+        </div>
+    </footer>
+
+    <!-- VanillaTilt JS -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/vanilla-tilt/1.8.1/vanilla-tilt.min.js"></script>
+
+    <!-- Next-Level Animations & Particle Canvas Script -->
+    <script>
+        // --- 1. Typing Animation Effect ---
+        const words = ["Aspiring AI & Web Developer", "BCA 3rd Year Student", "Python & PHP Enthusiast", "Database Specialist"];
+        let wordIndex = 0;
+        let charIndex = 0;
+        let isDeleting = false;
+        const typedElement = document.getElementById("typed-text");
+
+        function typeEffect() {
+            const currentWord = words[wordIndex];
+            if (isDeleting) {
+                typedElement.textContent = currentWord.substring(0, charIndex - 1);
+                charIndex--;
+            } else {
+                typedElement.textContent = currentWord.substring(0, charIndex + 1);
+                charIndex++;
+            }
+
+            let typeSpeed = isDeleting ? 40 : 80;
+
+            if (!isDeleting && charIndex === currentWord.length) {
+                typeSpeed = 2000; // Pause at end of word
+                isDeleting = true;
+            } else if (isDeleting && charIndex === 0) {
+                isDeleting = false;
+                wordIndex = (wordIndex + 1) % words.length;
+                typeSpeed = 500;
+            }
+
+            setTimeout(typeEffect, typeSpeed);
+        }
+        document.addEventListener("DOMContentLoaded", typeEffect);
+
+        // --- 2. Interactive Cursor & Follower ---
+        const cursorDot = document.getElementById('cursor-dot');
+        const cursorBlur = document.getElementById('cursor-blur');
+
+        window.addEventListener('mousemove', (e) => {
+            const { clientX: x, clientY: y } = e;
+            cursorDot.style.left = `${x}px`;
+            cursorDot.style.top = `${y}px`;
+            cursorBlur.style.left = `${x}px`;
+            cursorBlur.style.top = `${y}px`;
+        });
+
+        // --- 3. Interactive Particle Canvas Background ---
+        const canvas = document.getElementById('bg-canvas');
+        const ctx = canvas.getContext('2d');
+        let width = canvas.width = window.innerWidth;
+        let height = canvas.height = window.innerHeight;
+
+        window.addEventListener('resize', () => {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+            initParticles();
+        });
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * width;
+                this.y = Math.random() * height;
+                this.vx = (Math.random() - 0.5) * 0.6;
+                this.vy = (Math.random() - 0.5) * 0.6;
+                this.radius = Math.random() * 2 + 1;
+                this.color = Math.random() > 0.5 ? 'rgba(99, 102, 241, 0.4)' : 'rgba(6, 182, 212, 0.4)';
+            }
+
+            update() {
+                this.x += this.vx;
+                this.y += this.vy;
+
+                if (this.x < 0 || this.x > width) this.vx *= -1;
+                if (this.y < 0 || this.y > height) this.vy *= -1;
+            }
+
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+                ctx.fillStyle = this.color;
+                ctx.fill();
+            }
+        }
+
+        let particles = [];
+        function initParticles() {
+            particles = [];
+            const count = Math.min(Math.floor(width / 20), 70);
+            for (let i = 0; i < count; i++) {
+                particles.push(new Particle());
+            }
+        }
+        initParticles();
+
+        function animateCanvas() {
+            ctx.clearRect(0, 0, width, height);
+
+            for (let i = 0; i < particles.length; i++) {
+                particles[i].update();
+                particles[i].draw();
+
+                for (let j = i + 1; j < particles.length; j++) {
+                    const dx = particles[i].x - particles[j].x;
+                    const dy = particles[i].y - particles[j].y;
+                    const dist = Math.sqrt(dx * dx + dy * dy);
+
+                    if (dist < 120) {
+                        ctx.beginPath();
+                        ctx.strokeStyle = `rgba(99, 102, 241, ${0.15 * (1 - dist / 120)})`;
+                        ctx.lineWidth = 0.8;
+                        ctx.moveTo(particles[i].x, particles[i].y);
+                        ctx.lineTo(particles[j].x, particles[j].y);
+                        ctx.stroke();
+                    }
+                }
+            }
+            requestAnimationFrame(animateCanvas);
+        }
+        animateCanvas();
+
+        // --- 4. Mobile Menu Toggle ---
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        const menuIcon = document.getElementById('menu-icon');
+
+        mobileMenuBtn.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+            if (mobileMenu.classList.contains('hidden')) {
+                menuIcon.className = "fa-solid fa-bars text-xl";
+            } else {
+                menuIcon.className = "fa-solid fa-xmark text-xl";
+            }
+        });
+
+        // --- 5. Contact Form Handler ---
+        document.getElementById('contact-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            alert('Thank you, Ranjit will receive your message soon!');
+            e.target.reset();
+        });
+    </script>
+</body>
+</html>
