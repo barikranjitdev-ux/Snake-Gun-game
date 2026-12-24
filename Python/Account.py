@@ -1,42 +1,47 @@
-class Account:
-    def __inti__(self,bal,acc)
-        self.balance = bal
-        self.Account = acc
+import random
 
-    def debit (self,amount):
-        self.balance -= amount
-        print("Rs", amount "was debited your account")
-        print("total balance =")
+def game_win(user, computer):
+    if user == computer:
+        return None 
 
-    def credit (self,amount)
-        self.balance += amount 
-        print("Rs",amount,"was credited your account")
-        print("total balance ")  
+    # Snake vs Water
+    if user == "s" and computer == "w":
+        return True
+    if user == "w" and computer == "s":
+        return False
+    
+    # Water vs Gun
+    if user == "w" and computer == "g":
+        return True
+    if user == "g" and computer == "w":
+        return False
+    
+    # Gun vs Snake
+    if user == "g" and computer == "s":
+        return True
+    if user == "s" and computer == "g":
+        return False
 
-    def   
+rand_no = random.randint(1, 3)
 
+print("Computer's turn: Snake(s), Water (w), Gun (g)")
+if rand_no == 1:
+    computer = "s"
+elif rand_no == 2:
+    computer = "w"
+else:
+    computer = "g"
 
+user = input("Your turn: Snake(s), Water (w), Gun (g): ").lower()
 
+result = game_win(user, computer) # Returns True if you win, False for lose, None for draw
+print(f"\nYou chose: {user}")
+print(f"\nComputer chose: {computer}")
 
-    # def __init__(self, account_id, account_name, balance):
-    #     self.account_id = account_id
-    #     self.account_name = account_name
-    #     self.balance = balance
+if result is None:
+    print("Its a draw!")
 
-    # def deposit(self, amount):
-    #     if amount > 0:
-    #         self.balance += amount
-    #         return True
-    #     return False
-
-    # def withdraw(self, amount):
-    #     if 0 < amount <= self.balance:
-    #         self.balance -= amount
-    #         return True
-    #     return False
-
-    # def get_balance(self):
-    #     return self.balance
-
-    # def __str__(self):
-    #     return f"Account ID: {self.account_id}, Name: {self.account_name}, Balance: {self.balance}"
+elif(result):
+    print("You win!")
+else:
+    print("You lose!")
